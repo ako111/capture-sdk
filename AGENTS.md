@@ -65,8 +65,15 @@ cargo nextest run --package swift_bridge
 ### Building Apps
 
 ```bash
-# iOS example app
-./bazelw build --config release-ios //examples/swift/hello_world:ios_app
+# iOS example app (direct build - fastest for development)
+make run-ios-app-direct
+# Or: ./bazelw run //examples/swift/hello_world:hello_world_app --config=ios
+
+# iOS example app via static XCFramework (tests XCFramework packaging)
+make run-ios-app-xcframework
+
+# iOS example app via dynamic XCFramework (tests dynamic framework + symbol isolation)
+make run-ios-app-dynamic
 
 # Android example app (x86_64 for emulator)
 ./bazelw build --config release-android --android_platforms=@rules_android//:x86_64 //examples/android:android_app
@@ -74,6 +81,25 @@ cargo nextest run --package swift_bridge
 # Android AAR
 ./bazelw build :capture_aar --config release-android
 ```
+
+### Development Workflow
+
+**When to run which commands:**
+
+| Task | Command | When to Use |
+|------|---------|-------------|
+| `make format` | Format all code | Before committing any changes |
+| `make run-ios-app-direct` | Quick iOS build | Day-to-day iOS development, fastest iteration |
+| `make run-ios-app-xcframework` | Static XCFramework build | Before releasing, or when testing XCFramework packaging |
+| `make run-ios-app-dynamic` | Dynamic XCFramework build | When testing symbol isolation (e.g., Rust conflicts with other SDKs) |
+| `make repin` | Repin Cargo deps | When you see "Digests do not match" errors after Cargo.toml changes |
+| `make xcframework` | Build distributable | Before releasing iOS SDK |
+| `make test-gradle` | Android unit tests | After Android code changes |
+
+**iOS Framework Types:**
+- **Direct build** (`run-ios-app-direct`): Links Capture as a swift_library directly. Fastest for development.
+- **Static XCFramework** (`run-ios-app-xcframework`): Pre-built static framework. Tests release packaging.
+- **Dynamic XCFramework** (`run-ios-app-dynamic`): Dynamic framework with symbol isolation. Use when debugging conflicts with other Rust-based SDKs (e.g., Reown/Yttrium).
 
 ## Architecture
 
