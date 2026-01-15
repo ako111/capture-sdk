@@ -34,7 +34,6 @@ use std::ops::{Deref, DerefMut};
 use std::pin::Pin;
 use std::sync::Arc;
 
-
 /// This is the logger ID that is passed to the platform code. It is a typed wrapper around an i64
 /// that encodes the pointer to the `LoggerHolder` object.
 ///

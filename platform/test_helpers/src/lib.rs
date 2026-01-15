@@ -65,8 +65,10 @@ where
 /// Creates a new test API server instance and returns an opaque handle.
 /// The caller is responsible for calling `destroy_test_api_server_instance` to clean up.
 #[no_mangle]
-pub extern "C" fn create_test_api_server_instance(tls: bool, ping_interval: i32) -> *mut ServerHandle
-{
+pub extern "C" fn create_test_api_server_instance(
+  tls: bool,
+  ping_interval: i32,
+) -> *mut ServerHandle {
   let ping = if ping_interval < 0 {
     None
   } else {
@@ -209,8 +211,8 @@ pub unsafe extern "C" fn server_instance_configure_aggressive_uploads(
     Duration::milliseconds(2000),
   ));
 
-  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(StreamAction::SendRuntime(
-    make_update(
+  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(
+    StreamAction::SendRuntime(make_update(
       vec![
         (
           bd_runtime::runtime::platform_events::ListenerEnabledFlag::path(),
@@ -231,6 +233,10 @@ pub unsafe extern "C" fn server_instance_configure_aggressive_uploads(
         (
           bd_runtime::runtime::api::MaxBackoffInterval::path(),
           ValueKind::Int(10),
+        ),
+        (
+          bd_runtime::runtime::api::InitialBackoffInterval::path(),
+          ValueKind::Int(1),
         ),
         (
           bd_runtime::runtime::debugging::InternalLoggingFlag::path(),
@@ -254,8 +260,8 @@ pub unsafe extern "C" fn server_instance_configure_aggressive_uploads(
         ),
       ],
       "base".to_string(),
-    ),
-  ));
+    )),
+  );
 
   handle.blocking_next_runtime_ack();
 
@@ -293,8 +299,8 @@ pub unsafe extern "C" fn server_instance_run_aggressive_upload_test(
     Duration::milliseconds(2000),
   ));
 
-  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(StreamAction::SendRuntime(
-    make_update(
+  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(
+    StreamAction::SendRuntime(make_update(
       vec![
         (
           bd_runtime::runtime::platform_events::ListenerEnabledFlag::path(),
@@ -315,6 +321,10 @@ pub unsafe extern "C" fn server_instance_run_aggressive_upload_test(
         (
           bd_runtime::runtime::api::MaxBackoffInterval::path(),
           ValueKind::Int(10),
+        ),
+        (
+          bd_runtime::runtime::api::InitialBackoffInterval::path(),
+          ValueKind::Int(1),
         ),
         (
           bd_runtime::runtime::debugging::InternalLoggingFlag::path(),
@@ -338,8 +348,8 @@ pub unsafe extern "C" fn server_instance_run_aggressive_upload_test(
         ),
       ],
       "base".to_string(),
-    ),
-  ));
+    )),
+  );
 
   handle.blocking_next_runtime_ack();
 
@@ -400,15 +410,15 @@ pub unsafe extern "C" fn server_instance_run_large_upload_test(
     return false;
   }
 
-  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(StreamAction::SendRuntime(
-    make_update(
+  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(
+    StreamAction::SendRuntime(make_update(
       vec![(
         bd_runtime::runtime::log_upload::BatchSizeBytesFlag::path(),
         ValueKind::Int(1024 * 1024 * 2),
       )],
       "base".to_string(),
-    ),
-  ));
+    )),
+  );
 
   handle.blocking_next_runtime_ack();
 
@@ -482,8 +492,8 @@ pub unsafe extern "C" fn server_instance_run_aggressive_upload_with_stream_drops
     return false;
   }
 
-  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(StreamAction::SendRuntime(
-    make_update(
+  StreamHandle::from_stream_id(stream_id, handle).blocking_stream_action(
+    StreamAction::SendRuntime(make_update(
       vec![
         (
           bd_runtime::runtime::platform_events::ListenerEnabledFlag::path(),
@@ -504,6 +514,10 @@ pub unsafe extern "C" fn server_instance_run_aggressive_upload_with_stream_drops
         (
           bd_runtime::runtime::api::MaxBackoffInterval::path(),
           ValueKind::Int(10),
+        ),
+        (
+          bd_runtime::runtime::api::InitialBackoffInterval::path(),
+          ValueKind::Int(1),
         ),
         (
           bd_runtime::runtime::debugging::InternalLoggingFlag::path(),
@@ -527,8 +541,8 @@ pub unsafe extern "C" fn server_instance_run_aggressive_upload_with_stream_drops
         ),
       ],
       "base".to_string(),
-    ),
-  ));
+    )),
+  );
 
   handle.blocking_next_runtime_ack();
 
@@ -757,6 +771,10 @@ pub extern "C" fn configure_aggressive_continuous_uploads(stream_id: i32) {
           (
             bd_runtime::runtime::api::MaxBackoffInterval::path(),
             ValueKind::Int(10),
+          ),
+          (
+            bd_runtime::runtime::api::InitialBackoffInterval::path(),
+            ValueKind::Int(1),
           ),
           // By enabling internal logs here we get basic test coverage on both platforms.
           (
